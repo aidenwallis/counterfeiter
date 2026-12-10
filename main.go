@@ -91,8 +91,11 @@ func run() error {
 			targets = append(targets, parsed[i].PackagePath)
 		}
 	}
-	// One load for every target costs about as much as a load for one.
-	if len(targets) > 1 && !disableCache() {
+	// One load for every target costs about as much as a load for one, and
+	// spares fakes of the same package from each loading it at once. A lone
+	// fake loads its package itself, as a target that does not load cleanly
+	// is not preloaded and would be loaded twice.
+	if len(invocations) > 1 && !disableCache() {
 		if err := generator.Preload(cache, cwd, targets...); err != nil {
 			return err
 		}
